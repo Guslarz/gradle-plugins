@@ -1,0 +1,37 @@
+[versions]
+gradle-node-plugin = "7.1.0"
+checkstyle = "11.0.0"
+gradle-docker-plugin = "10.0.0"
+lombok-plugin = "9.8.3"
+spotbugs-gradle-plugin = "6.5.8"
+spring-boot = "4.2.0"
+spring-cloud-gcp = "8.3.1"
+spring-dependency-management-plugin = "1.1.7"
+commons-lang3 = "3.22.0"
+guava = "33.8.0-jre"
+jackson2 = "2.23.0"
+lz4-java = "1.15.0"
+plexus-utils = "4.2.0"
+snappy-java = "1.1.10.12"
+
+[libraries]
+gradle-node-plugin = { group = "com.github.node-gradle.node", name = "com.github.node-gradle.node.gradle.plugin", version.ref = "gradle-node-plugin" }
+assertj-core = { group = "org.assertj", name = "assertj-core" }
+build-commons-lang3 = { group = "org.apache.commons", name = "commons-lang3", version.ref = "commons-lang3" }
+gradle-docker-plugin = { group = "com.bmuschko", name = "gradle-docker-plugin", version.ref = "gradle-docker-plugin" }
+guava = { group = "com.google.guava", name = "guava", version.ref = "guava" }
+jackson2-bom = { group = "com.fasterxml.jackson", name = "jackson-bom", version.ref = "jackson2" }
+junit-platform-launcher = { group = "org.junit.platform", name = "junit-platform-launcher" }
+lombok-plugin = { group = "io.freefair.gradle", name = "lombok-plugin", version.ref = "lombok-plugin" }
+lz4-java = { group = "at.yawk.lz4", name = "lz4-java", version.ref = "lz4-java" }
+plexus-utils = { group = "org.codehaus.plexus", name = "plexus-utils", version.ref = "plexus-utils" }
+snappy-java = { group = "org.xerial.snappy", name = "snappy-java", version.ref = "snappy-java" }
+spotbugs-gradle-plugin = { group = "com.github.spotbugs.snom", name = "spotbugs-gradle-plugin", version.ref = "spotbugs-gradle-plugin" }
+spring-boot-dependencies = { group = "org.springframework.boot", name = "spring-boot-dependencies", version.ref = "spring-boot" }
+spring-boot-plugin = { group = "org.springframework.boot", name = "spring-boot-gradle-plugin", version.ref = "spring-boot" }
+spring-boot = { group = "org.springframework.boot", name = "spring-boot" }
+spring-boot-configuration-processor = { group = "org.springframework.boot", name = "spring-boot-configuration-processor" }
+spring-boot-starter = { group = "org.springframework.boot", name = "spring-boot-starter" }
+spring-boot-starter-test = { group = "org.springframework.boot", name = "spring-boot-starter-test" }
+spring-cloud-gcp-dependencies = { group = "com.google.cloud", name = "spring-cloud-gcp-dependencies", version.ref = "spring-cloud-gcp" }
+spring-dependency-management-plugin = { group = "io.spring.gradle", name = "dependency-management-plugin", version.ref = "spring-dependency-management-plugin" }
