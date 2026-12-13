@@ -14,6 +14,19 @@ On Windows use `gradlew.bat build`. The root build assembles and checks both inc
 
 If the Kotlin compiler runs out of memory on the first build, run `./gradlew build -Dorg.gradle.jvmargs=-Xmx2g -Pkotlin.compiler.execution.strategy=in-process`.
 
+## CI verification
+
+GitHub Actions runs verification for pull requests targeting `master` and for pushes to `master`. The workflow checks the SHA-256 checkout, builds both included builds and uploads their test reports even if a test fails. It builds a separate checkout consumer, then publishes module discovery to a temporary Maven repository and resolves it from a second consumer by ID and version.
+
+Run the same checks from the repository root with Bash, Git, Python 3 and JDK 25.
+
+```sh
+./ci/verify.sh
+./ci/verify-versioning.sh
+```
+
+Pass the path to another Git repository with at least two commits to test its object format with `verify-versioning.sh`. The script creates tags in a temporary repository.
+
 ## Use from a checkout
 
 Check this repository out as a sibling of your Gradle project. Add the included builds at the start of the consumer's `settings.gradle.kts`:
