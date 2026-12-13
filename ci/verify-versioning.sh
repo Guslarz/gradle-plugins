@@ -28,7 +28,7 @@ rootProject.name = "versioning-fixture"
 GRADLE
 cat > "$fixture/build.gradle.kts" <<'GRADLE'
 plugins {
-  id("com.guslarz.gradleplugins.git-versioning")
+  id("io.github.guslarz.gradleplugins.git-versioning")
   java
 }
 

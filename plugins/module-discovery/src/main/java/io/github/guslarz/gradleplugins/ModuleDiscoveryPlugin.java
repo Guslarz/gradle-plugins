@@ -1,4 +1,4 @@
-package com.guslarz.gradleplugins;
+package io.github.guslarz.gradleplugins;
 
 import java.io.File;
 import java.util.List;

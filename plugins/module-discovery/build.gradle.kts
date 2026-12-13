@@ -1,9 +1,9 @@
 plugins {
-  id("com.guslarz.gradleplugins.git-versioning")
+  id("io.github.guslarz.gradleplugins.git-versioning")
   id("com.gradle.plugin-publish") version "2.2.1"
 }
 
-group = "com.guslarz.gradleplugins"
+group = "io.github.guslarz.gradleplugins"
 
 java {
   toolchain.languageVersion = JavaLanguageVersion.of(25)
@@ -14,8 +14,8 @@ gradlePlugin {
   vcsUrl = "https://github.com/Guslarz/gradle-plugins"
   plugins {
     create("moduleDiscovery") {
-      id = "com.guslarz.gradleplugins.module-discovery"
-      implementationClass = "com.guslarz.gradleplugins.ModuleDiscoveryPlugin"
+      id = "io.github.guslarz.gradleplugins.module-discovery"
+      implementationClass = "io.github.guslarz.gradleplugins.ModuleDiscoveryPlugin"
       displayName = "Module Discovery"
       description = "Discovers Gradle modules under apps, images and libs and includes the frontend workspace."
       tags = listOf("settings", "modules", "monorepo")

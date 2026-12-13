@@ -1,8 +1,8 @@
 # Publishing
 
-The first Gradle Plugin Portal release covers module discovery. The Portal ID is `com.guslarz.gradleplugins.module-discovery`. Projects that use checkout-based builds can keep applying `settings.module-discovery` through `includeBuild`.
+The first Gradle Plugin Portal release covers module discovery. The Portal ID is `io.github.guslarz.gradleplugins.module-discovery`. Projects that use checkout-based builds can keep applying `settings.module-discovery` through `includeBuild`.
 
-See the [plugin usage guide](using-plugins.md) for the versioned declaration and a consumer example. For a release such as `0.1.0`, Gradle resolves the marker `com.guslarz.gradleplugins.module-discovery:com.guslarz.gradleplugins.module-discovery.gradle.plugin:0.1.0`, which refers to `com.guslarz.gradleplugins:module-discovery:0.1.0`.
+See the [plugin usage guide](using-plugins.md) for the versioned declaration and a consumer example. For a release such as `0.1.0`, Gradle resolves the marker `io.github.guslarz.gradleplugins.module-discovery:io.github.guslarz.gradleplugins.module-discovery.gradle.plugin:0.1.0`, which refers to `io.github.guslarz.gradleplugins:module-discovery:0.1.0`.
 
 ## Version rules
 
@@ -12,7 +12,7 @@ Rehearsal and publication require an explicit tag and clean tracked sources. Bot
 
 ## Rehearse and submit
 
-1. Confirm control of the Portal namespace `com.guslarz.gradleplugins`. Create the GitHub Actions environment `gradle-plugin-portal`, set required reviewers and restrict deployment to `master`. Allow the workflow token to create version tags and protect existing release tags from modification and deletion. Add the environment secrets `GRADLE_PUBLISH_KEY` and `GRADLE_PUBLISH_SECRET`. [Plugin Portal requirements](https://plugins.gradle.org/docs/publish-plugin)
+1. Confirm control of the Portal namespace `io.github.guslarz.gradleplugins`. Create the GitHub Actions environment `gradle-plugin-portal`, set required reviewers and restrict deployment to `master`. Allow the workflow token to create version tags and protect existing release tags from modification and deletion. Add the environment secrets `GRADLE_PUBLISH_KEY` and `GRADLE_PUBLISH_SECRET`. [Plugin Portal requirements](https://plugins.gradle.org/docs/publish-plugin)
 2. Wait for **Verify** on `master` to succeed. In **Release module discovery**, select `master` and choose **major**, **minor** or **patch**. The default is **minor**. The workflow increments the highest stable tag reachable from the selected commit and resets the lower components to zero. With no stable tag, it starts from `0.0.0`, so the default first release is `v0.1.0`.
 3. For the first rehearsal, leave `PORTAL_RELEASE_ENABLED` unset. The workflow creates a local candidate tag and verifies the marker and implementation in a temporary Maven repository. Record the successful hosted rehearsal URL and artifact coordinates in [#3](https://github.com/Guslarz/gradle-plugins/issues/3).
 4. When ready to submit, set `PORTAL_RELEASE_ENABLED` to `true` and rerun all jobs from that run. After environment approval, the workflow pushes the verified tag and runs `publishPlugins`. Record the submission or release URL in #3.

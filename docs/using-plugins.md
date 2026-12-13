@@ -8,7 +8,7 @@ Use the Portal ID and select a version listed on the Gradle Plugin Portal. The e
 
 ```kotlin
 plugins {
-  id("com.guslarz.gradleplugins.module-discovery") version "0.1.0"
+  id("io.github.guslarz.gradleplugins.module-discovery") version "0.1.0"
 }
 
 rootProject.name = "example"

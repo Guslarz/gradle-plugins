@@ -1,5 +1,5 @@
 package settings
 
-import com.guslarz.gradleplugins.ModuleDiscoveryPlugin
+import io.github.guslarz.gradleplugins.ModuleDiscoveryPlugin
 
 apply<ModuleDiscoveryPlugin>()
