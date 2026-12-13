@@ -1,6 +1,6 @@
 # Plugin reference
 
-Apply settings plugins in `settings.gradle.kts` and convention plugins in a module's `build.gradle.kts`. The current IDs match InvoiceWatcher so it can migrate by changing its `includeBuild` paths.
+Apply settings plugins in `settings.gradle.kts` and convention plugins in a module's `build.gradle.kts`.
 
 ## Settings
 
@@ -16,7 +16,7 @@ Apply settings plugins in `settings.gradle.kts` and convention plugins in a modu
 | `jvm.common-conventions` | Applies Java 25, Lombok, analysis, and documentation conventions. Configures JUnit Platform for Test tasks and adds SpotBugs annotations at compile time. Add the test engine and launcher to the consumer where needed. |
 | `jvm.lib-conventions` | Adds the Java Library plugin to the JVM common conventions, including `api` and `implementation` configurations. |
 | `jvm.test-fixtures-conventions` | Adds `java-test-fixtures` to the JVM library conventions. Uses catalog aliases `spring-boot-dependencies`, `spring-boot-starter-test`, and `junit-platform-launcher`. |
-| `jvm.h2-tools-conventions` | Adds `localH2Server` (TCP port 9093, under `build/local-h2`) and `localH2Initialize`. The consuming project's runtime classpath must supply H2. The initializer task specifically expects InvoiceWatcher's `LocalH2SchemaInitializer` and database URL. |
+| `jvm.h2-tools-conventions` | Adds `localH2Server` (TCP port 9093, under `build/local-h2`) and `localH2Initialize`. The consuming project's runtime classpath must supply H2. The [initializer task](../conventions/src/main/kotlin/jvm/h2-tools-conventions.gradle.kts) uses a fixed JDBC URL and requires the configured main class on the runtime classpath. |
 
 ## Spring Boot
 
@@ -26,23 +26,23 @@ Apply settings plugins in `settings.gradle.kts` and convention plugins in a modu
 | `springboot.lib-conventions` | Combines Java library and Spring Boot common conventions. Produces a regular library JAR. |
 | `springboot.app-conventions` | Applies Spring Boot and adds the `spring-boot-starter` catalog dependency. Produces `bootJar` and exposes it through `dockerImageResource`. Requires a Spring Boot application entry point. |
 
-The metadata processing carried over from InvoiceWatcher recognizes its `invoice-watcher.` property prefix and its `com.guslarz.invoicewatcher.secret.api.Secret` type. That behavior is relevant to applications using those contracts.
+The Spring conventions merge configuration hints from the runtime classpath. The [property prefix](../conventions/src/main/kotlin/springboot/ImplementationMetadata.kt) and [secret type](../conventions/src/main/kotlin/springboot/SecretMetadata.kt) are fixed in the plugin. Check both before relying on these metadata transformations.
 
 ## Docker and documentation
 
 | Plugin ID | Behavior and prerequisites |
 | --- | --- |
 | `docker.image-conventions` | Copies the module's `src/` into the Docker build context and resolves optional `dockerImageResource` dependencies. Copies a supplied application JAR as `app.jar`. `dockerBuildImage` runs through `assemble`. `publish` pushes the image when a registry is configured. Running image tasks requires a Docker daemon. |
-| `docs.reference-conventions` | Writes `build/docs-reference/module.json` with the module path, directory, description, and project dependencies. Run `docsReference` to collect the facts. In Java projects it also builds the classes. The fact file is the input consumed by InvoiceWatcher's separate documentation generator. |
+| `docs.reference-conventions` | Writes `build/docs-reference/module.json` with the module path, directory, description, and project dependencies. Run `docsReference` to collect the facts. In Java projects it also builds the classes. |
 
-Docker image tags default to the project version, and image names default to the module name without a trailing `-docker`. The plugin reads these Gradle properties:
+Docker image tags default to the project version, and image names default to the module name without a trailing `-docker`. To form a Gradle property key, append the suffix below, including its leading dot, to `propertyPrefix` in the [Docker plugin](../conventions/src/main/kotlin/docker/image-conventions.gradle.kts).
 
-| Property | Purpose |
+| Property suffix | Purpose |
 | --- | --- |
-| `com.guslarz.invoicewatcher.docker.registry` | Registry host and switch that enables pushing through `publish`. |
-| `com.guslarz.invoicewatcher.docker.namespace` | Repository namespace within the registry. |
-| `com.guslarz.invoicewatcher.docker.tag` | Overrides the project version in the image tag. |
-| `com.guslarz.invoicewatcher.docker.username`, `com.guslarz.invoicewatcher.docker.password` | Registry credentials. Keep them outside version control. |
+| `.registry` | Registry host and switch that enables pushing through `publish`. |
+| `.namespace` | Repository namespace within the registry. |
+| `.tag` | Overrides the project version in the image tag. |
+| `.username`, `.password` | Registry credentials. Keep them outside version control. |
 
 In a Docker module, consume an application artifact with:
 
