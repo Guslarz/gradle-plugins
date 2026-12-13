@@ -1,6 +1,6 @@
 # Gradle plugins
 
-Kotlin DSL convention plugins extracted from [InvoiceWatcher](https://github.com/Guslarz/invoice-watcher/tree/1a67b640cd0769333aef1043ad16248b6e22fa2d/gradle/build-logic). The repository contains a settings plugin for module discovery and project plugins for JVM, Spring Boot, Docker, frontend, and documentation builds.
+These Gradle Kotlin DSL plugins discover modules and configure JVM, Spring Boot, Docker, frontend, and documentation builds.
 
 ## Build and test
 

@@ -4,7 +4,7 @@ The free [Gradle Plugin Portal](https://plugins.gradle.org/docs/terms) is the de
 
 ## First public release
 
-Start with a convention that can be used independently of InvoiceWatcher. The module-discovery settings plugin is a small candidate for projects that follow its directory layout. Give public plugins namespaced IDs, for example `io.github.guslarz.module-discovery` if that namespace is accepted. Keep the existing IDs for the checkout-based migration. The H2 initializer, Spring metadata, and frontend conventions should be evaluated separately because they carry InvoiceWatcher-specific assumptions.
+The first release candidate is `settings.module-discovery`. Choose a public ID under a verified namespace, such as `io.github.guslarz.module-discovery`. Keep the existing IDs available to consumers using `includeBuild`. Before releasing other plugins, review the fixed H2 initializer, Spring metadata filters, and frontend workspace layout.
 
 For the build being published, configure `com.gradle.plugin-publish`, the Maven group and release version, plugin descriptions and tags, the documentation URL, and the source URL. Verify the generated plugin markers and artifacts with a consumer that applies the versioned IDs before running `publishPlugins`. Supply the portal credentials from the environment, such as via GitHub Actions secrets `GRADLE_PUBLISH_KEY` and `GRADLE_PUBLISH_SECRET`. [Gradle publishing guide](https://docs.gradle.org/current/userguide/publishing_gradle_plugins.html)
 
