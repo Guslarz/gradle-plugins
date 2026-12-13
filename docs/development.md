@@ -44,6 +44,8 @@ From the repository root, run with Bash, Git, Python 3, and JDK 25.
 
 The script builds the repository and a separate checkout consumer, publishes module discovery to a temporary Maven repository, checks the marker and JAR, and resolves the versioned plugin from a separate consumer. It also checks Git versioning and release tag selection. GitHub Actions runs it on pull requests targeting `master` and pushes to `master`, and uploads test reports.
 
+Verify saves the Gradle wrapper, dependencies and task outputs to the GitHub Actions cache on pushes to `master`. Pull requests and release verification can restore a matching cache from `master`. Each published-plugin resolution attempt still uses a fresh Gradle User Home and shares only the wrapper distribution.
+
 To check Git versioning with a different object format, pass a Git repository with at least two commits to `./ci/verify-versioning.sh path/to/repository`. The script creates tags in a temporary repository.
 
 See the [publishing guide](publishing.md) for release rehearsals and the [plugin usage guide](using-plugins.md) for consumer setup.

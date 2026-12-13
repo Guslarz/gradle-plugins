@@ -39,7 +39,7 @@ tasks.register("assertVersion") {
 }
 GRADLE
 
-gradle=("$repo/gradlew" -p "$fixture" --console=plain -q)
+gradle=("$repo/gradlew" -p "$fixture" --console=plain --build-cache -q)
 expect_failure() {
   local error=$1
   shift
