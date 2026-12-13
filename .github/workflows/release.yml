@@ -1,59 +1,48 @@
 name: Release module discovery
 
 on:
-  push:
-    tags: ['v*']
   workflow_dispatch:
     inputs:
-      tag:
-        description: Existing version tag to rehearse
+      bump:
+        description: Version component to increment
         required: true
-        type: string
+        default: minor
+        type: choice
+        options:
+          - major
+          - minor
+          - patch
 
 permissions:
   contents: read
 
 concurrency:
-  group: module-discovery-${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
+  group: module-discovery-release
   cancel-in-progress: false
 
 jobs:
   verify:
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     permissions:
       contents: read
       actions: read
     outputs:
-      tag: ${{ steps.tag.outputs.tag }}
-      commit: ${{ steps.candidate.outputs.commit }}
+      tag: ${{ steps.candidate.outputs.tag }}
     steps:
-      - name: Validate tag name
-        id: tag
-        env:
-          TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
-        run: |
-          if [[ ! "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
-            echo "Expected a vMAJOR.MINOR.PATCH tag" >&2
-            exit 1
-          fi
-          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/{0}', steps.tag.outputs.tag) || github.ref }}
           persist-credentials: false
           fetch-depth: 0
       - name: Check release candidate
         id: candidate
         env:
-          TAG: ${{ steps.tag.outputs.tag }}
+          BUMP: ${{ inputs.bump }}
           GH_TOKEN: ${{ github.token }}
         run: |
           test "$(git rev-parse --show-object-format)" = sha256
           commit=$(git rev-parse HEAD)
-          test "$(git rev-parse "refs/tags/$TAG^{commit}")" = "$commit"
-          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
-            test "$(git rev-parse "$GITHUB_SHA^{commit}")" = "$commit"
-          fi
+          test "$commit" = "$GITHUB_SHA"
           if ! git merge-base --is-ancestor "$commit" refs/remotes/origin/master; then
             echo "Release commit must be in master history" >&2
             exit 1
@@ -65,41 +54,53 @@ jobs:
             echo "No successful Verify run on master for $commit" >&2
             exit 1
           fi
-          echo "commit=$commit" >> "$GITHUB_OUTPUT"
-          printf 'Verified master CI for %s: %s\n' "$commit" "$successful_run"
+          tag=$(python3 ci/prepare-release-tag.py "$BUMP" "$GITHUB_RUN_ID")
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          printf 'Release candidate %s at %s. Master CI: %s\n' "$tag" "$commit" "$successful_run"
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '25'
       - name: Verify the release artifacts
         env:
-          TAG: ${{ steps.tag.outputs.tag }}
+          TAG: ${{ steps.candidate.outputs.tag }}
         run: ./ci/verify.sh "$TAG"
 
   publish:
     needs: verify
-    if: github.event_name == 'push' && vars.PORTAL_RELEASE_ENABLED == 'true'
+    if: vars.PORTAL_RELEASE_ENABLED == 'true'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     environment: gradle-plugin-portal
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.ref }}
           persist-credentials: false
           fetch-depth: 0
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '25'
+      - name: Push the verified release tag
+        env:
+          BUMP: ${{ inputs.bump }}
+          TAG: ${{ needs.verify.outputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(python3 ci/prepare-release-tag.py "$BUMP" "$GITHUB_RUN_ID")" = "$TAG"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraHeader \
+            GIT_CONFIG_VALUE_0="Authorization: Basic $auth" \
+            git -c push.followTags=false push origin "refs/tags/$TAG:refs/tags/$TAG"
       - name: Publish to the Gradle Plugin Portal
         env:
           TAG: ${{ needs.verify.outputs.tag }}
-          VERIFIED_COMMIT: ${{ needs.verify.outputs.commit }}
           GRADLE_PUBLISH_KEY: ${{ secrets.GRADLE_PUBLISH_KEY }}
           GRADLE_PUBLISH_SECRET: ${{ secrets.GRADLE_PUBLISH_SECRET }}
         run: |
-          test "$(git rev-parse HEAD)" = "$VERIFIED_COMMIT"
-          test "$(git rev-parse "$GITHUB_SHA^{commit}")" = "$VERIFIED_COMMIT"
           : "${GRADLE_PUBLISH_KEY:?Missing Gradle Plugin Portal key}"
           : "${GRADLE_PUBLISH_SECRET:?Missing Gradle Plugin Portal secret}"
           ./gradlew --no-daemon -p module-discovery "-PreleaseTag=$TAG" publishPlugins

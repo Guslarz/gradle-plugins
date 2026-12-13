@@ -27,6 +27,7 @@ jobs:
           java-version: '25'
       - run: ./ci/verify.sh
       - run: ./ci/verify-versioning.sh
+      - run: python3 ci/test-release-tag.py
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v7

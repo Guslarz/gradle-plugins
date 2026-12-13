@@ -24,15 +24,15 @@ Rehearsal and publication require an explicit tag and clean tracked sources. Bot
 
 ## Rehearse and submit
 
-1. Confirm control of the Portal namespace `com.guslarz.gradleplugins`. Create the GitHub Actions environment `gradle-plugin-portal`, set required reviewers and restrict deployment to release tags. Protect release tags from unauthorized creation, modification and deletion. Add the environment secrets `GRADLE_PUBLISH_KEY` and `GRADLE_PUBLISH_SECRET`. [Plugin Portal requirements](https://plugins.gradle.org/docs/publish-plugin)
-2. Choose a commit whose **Verify** run for a push to `master` succeeded. Start with `v0.1.0` if that version is available. Create an annotated tag at the chosen commit with `git tag -a v0.1.0 COMMIT -m "Release v0.1.0"`. From a clean checkout at the tag, run `./ci/verify.sh v0.1.0` on JDK 25. It publishes only to a temporary file repository and verifies marker and implementation resolution.
-3. For the first release, keep the repository variable `PORTAL_RELEASE_ENABLED` unset while pushing the candidate tag with `git push origin refs/tags/v0.1.0`. Check the **Release module discovery** run. The manual workflow also accepts an existing tag for a rehearsal and cannot publish. Record the successful hosted rehearsal URL and artifact coordinates in [#3](https://github.com/Guslarz/gradle-plugins/issues/3).
-4. When ready to submit, set `PORTAL_RELEASE_ENABLED` to `true` and rerun all jobs from the original tag push. Future valid tag pushes request publication directly. The workflow checks the tag and mainline CI, repeats local Maven verification and waits for environment approval before running `publishPlugins`. Record the submission or release URL in #3.
+1. Confirm control of the Portal namespace `com.guslarz.gradleplugins`. Create the GitHub Actions environment `gradle-plugin-portal`, set required reviewers and restrict deployment to `master`. Allow the workflow token to create version tags and protect existing release tags from modification and deletion. Add the environment secrets `GRADLE_PUBLISH_KEY` and `GRADLE_PUBLISH_SECRET`. [Plugin Portal requirements](https://plugins.gradle.org/docs/publish-plugin)
+2. Wait for **Verify** on `master` to succeed. In **Release module discovery**, select `master` and choose **major**, **minor** or **patch**. The default is **minor**. The workflow increments the highest stable tag reachable from the selected commit and resets the lower components to zero. With no stable tag, it starts from `0.0.0`, so the default first release is `v0.1.0`.
+3. For the first rehearsal, leave `PORTAL_RELEASE_ENABLED` unset. The workflow creates a local candidate tag and verifies the marker and implementation in a temporary Maven repository. Record the successful hosted rehearsal URL and artifact coordinates in [#3](https://github.com/Guslarz/gradle-plugins/issues/3).
+4. When ready to submit, set `PORTAL_RELEASE_ENABLED` to `true` and rerun all jobs from that run. After environment approval, the workflow pushes the verified tag and runs `publishPlugins`. Record the submission or release URL in #3.
 5. The first Portal submission goes through manual review. Once approved, repeat the versioned consumer build using the default Plugin Portal repository. [Portal approval process](https://plugins.gradle.org/docs/publish-plugin#approval)
 
 ## Recover a failed run
 
-Check the Portal before retrying. If the version is absent and the same tag still points to the verified commit, rerun the original tag workflow. If review is pending, wait for the review. Use a new version tag for fixes to a published release. Keep published and candidate tags on their original commits.
+Check the Portal before retrying. If the version is absent, rerun the original workflow. If it already pushed a tag, it reuses that tag for the same commit and workflow run. If review is pending, wait for the review. Use a new version tag for fixes to a published release. Keep published and candidate tags on their original commits.
 
 ## Project-specific conventions
 
