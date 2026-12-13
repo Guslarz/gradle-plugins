@@ -32,7 +32,7 @@ test -f "$composite/libs/sample/api/build/libs/sample-api.jar"
 repository="$scratch/maven"
 "${gradle[@]}" -p plugins/module-discovery "${release_args[@]}" "-PverificationRepository=$repository" \
   "${release_tasks[@]}" validatePlugins publishAllPublicationsToVerificationRepository
-public_id=com.guslarz.gradleplugins.module-discovery
+public_id=io.github.guslarz.gradleplugins.module-discovery
 version=$(python3 - "$repository" "$public_id" <<'PYTHON'
 import sys
 import xml.etree.ElementTree as ET
@@ -46,18 +46,21 @@ marker_dir = repo / plugin_id.replace(".", "/") / marker_id
 marker, = marker_dir.glob("*/*.pom")
 version = marker.parent.name
 assert marker.name == f"{marker_id}-{version}.pom", marker
-implementation = repo / "com/guslarz/gradleplugins/module-discovery" / version
+implementation = repo / "io/github/guslarz/gradleplugins/module-discovery" / version
 jar = implementation / f"module-discovery-{version}.jar"
 dependency = ET.parse(marker).find("./{*}dependencies/{*}dependency")
 assert dependency is not None, marker
 assert [dependency.findtext(f"{{*}}{key}") for key in ("groupId", "artifactId", "version")] == [
-    "com.guslarz.gradleplugins", "module-discovery", version
+    "io.github.guslarz.gradleplugins", "module-discovery", version
 ], marker
 assert set(repo.rglob("*.pom")) == {marker, implementation / f"module-discovery-{version}.pom"}
 with ZipFile(jar) as artifact:
     descriptors = [entry for entry in artifact.namelist()
                    if entry.startswith("META-INF/gradle-plugins/") and entry.endswith(".properties")]
     assert descriptors == [f"META-INF/gradle-plugins/{plugin_id}.properties"], descriptors
+    implementation_class = "io.github.guslarz.gradleplugins.ModuleDiscoveryPlugin"
+    assert f"implementation-class={implementation_class}" in artifact.read(descriptors[0]).decode().splitlines()
+    assert f"{implementation_class.replace('.', '/')}.class" in artifact.namelist()
 print(version)
 PYTHON
 )
@@ -105,9 +108,9 @@ expect_resolution_failure() {
 }
 
 marker_dir="$repository/${public_id//./\/}/$public_id.gradle.plugin/$version"
-implementation_dir="$repository/com/guslarz/gradleplugins/module-discovery/$version"
+implementation_dir="$repository/io/github/guslarz/gradleplugins/module-discovery/$version"
 expect_resolution_failure "$marker_dir" "$public_id.gradle.plugin"
-expect_resolution_failure "$implementation_dir" "com.guslarz.gradleplugins:module-discovery:$version"
+expect_resolution_failure "$implementation_dir" "io.github.guslarz.gradleplugins:module-discovery:$version"
 printf 'Verified %s version %s\n' "$public_id" "$version"
 
 if (( $# == 0 )); then

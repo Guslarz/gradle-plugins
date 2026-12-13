@@ -1,4 +1,4 @@
-package com.guslarz.gradleplugins;
+package io.github.guslarz.gradleplugins;
 
 import java.util.List;
 import java.util.regex.Pattern;

@@ -2,7 +2,7 @@ plugins {
   `java-gradle-plugin`
 }
 
-group = "com.guslarz.gradleplugins"
+group = "io.github.guslarz.gradleplugins"
 
 java {
   toolchain.languageVersion = JavaLanguageVersion.of(25)
@@ -11,8 +11,8 @@ java {
 gradlePlugin {
   plugins {
     create("gitVersioning") {
-      id = "com.guslarz.gradleplugins.git-versioning"
-      implementationClass = "com.guslarz.gradleplugins.GitVersioningPlugin"
+      id = "io.github.guslarz.gradleplugins.git-versioning"
+      implementationClass = "io.github.guslarz.gradleplugins.GitVersioningPlugin"
     }
   }
 }
