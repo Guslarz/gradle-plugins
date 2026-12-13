@@ -53,6 +53,13 @@ def check_portal_listings(version):
         raise SystemExit("\n".join(errors))
 
 
+def check_central_pom(pom, path):
+    for field in ("name", "description", "url", "licenses/license/name", "licenses/license/url",
+                  "developers/developer/name", "scm/url", "scm/connection"):
+        element_path = "/".join(f"{{*}}{part}" for part in field.split("/"))
+        assert (pom.findtext(element_path) or "").strip(), (path, field)
+
+
 def check(version, repository):
     if repository is None:
         check_portal_listings(version)
@@ -65,13 +72,24 @@ def check(version, repository):
     expected_poms = set()
     for artifact, suffixes in PLUGINS.items():
         implementation = f"{GROUP.replace('.', '/')}/{artifact}/{version}/{artifact}-{version}"
-        expected_poms.add(f"{implementation}.pom")
+        implementation_pom = f"{implementation}.pom"
+        expected_poms.add(implementation_pom)
+        check_central_metadata = repository is not None and artifact == "module-discovery"
+        if check_central_metadata:
+            check_central_pom(ET.fromstring(read(implementation_pom)), implementation_pom)
+            for classifier in ("sources", "javadoc"):
+                with ZipFile(io.BytesIO(read(f"{implementation}-{classifier}.jar"))) as jar:
+                    assert len(jar.namelist()) > 1, (implementation, classifier)
+
         public_ids = [f"{GROUP}.{suffix}" for suffix in suffixes]
         for plugin_id in public_ids:
             marker_name = f"{plugin_id}.gradle.plugin"
             marker = f"{plugin_id.replace('.', '/')}/{marker_name}/{version}/{marker_name}-{version}.pom"
             expected_poms.add(marker)
-            dependency, = ET.fromstring(read(marker)).findall("./{*}dependencies/{*}dependency")
+            marker_pom = ET.fromstring(read(marker))
+            if check_central_metadata:
+                check_central_pom(marker_pom, marker)
+            dependency, = marker_pom.findall("./{*}dependencies/{*}dependency")
             coordinates = tuple(dependency.findtext(f"{{*}}{key}") for key in ("groupId", "artifactId", "version"))
             assert coordinates == (GROUP, artifact, version), (marker, coordinates)
 
