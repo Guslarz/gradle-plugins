@@ -1,9 +1,9 @@
-package jvm
+package io.github.guslarz.gradleplugins.jvm
 
 plugins {
   java
-  id("jvm.code-analysis-conventions")
-  id("docs.reference-conventions")
+  id("io.github.guslarz.gradleplugins.jvm.code-analysis-conventions")
+  id("io.github.guslarz.gradleplugins.docs.reference-conventions")
   id("io.freefair.lombok")
 }
 

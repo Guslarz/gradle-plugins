@@ -1,11 +1,14 @@
-package frontend
+package io.github.guslarz.gradleplugins.frontend
 
 import docker.DockerImageResourceCategoryName
 import docker.DockerImageResourceType
+import frontend.BrowserContainerTask
+import frontend.FrontendApplication
+import frontend.ManagedPnpmTask
 
 plugins {
   base
-  id("docs.reference-conventions")
+  id("io.github.guslarz.gradleplugins.docs.reference-conventions")
 }
 
 val frontendDir = isolated.rootProject.projectDirectory.dir("frontend")

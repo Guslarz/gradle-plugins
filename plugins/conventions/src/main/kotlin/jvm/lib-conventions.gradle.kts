@@ -1,6 +1,6 @@
-package jvm
+package io.github.guslarz.gradleplugins.jvm
 
 plugins {
   `java-library`
-  id("jvm.common-conventions")
+  id("io.github.guslarz.gradleplugins.jvm.common-conventions")
 }

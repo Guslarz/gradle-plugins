@@ -9,9 +9,13 @@ import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.*
 import org.gradle.process.ExecOperations
+import org.gradle.work.DisableCachingByDefault
 
+@DisableCachingByDefault(because = "Runs tests in Docker and may update workspace snapshots")
 abstract class BrowserContainerTask : DefaultTask() {
-  @get:InputFiles abstract val image: ConfigurableFileCollection
+  @get:InputFiles
+  @get:PathSensitive(PathSensitivity.NONE)
+  abstract val image: ConfigurableFileCollection
   @get:Internal abstract val workspaceDirectory: DirectoryProperty
   @get:Internal abstract val reportsDirectory: DirectoryProperty
   @get:Input abstract val playwrightConfig: Property<String>

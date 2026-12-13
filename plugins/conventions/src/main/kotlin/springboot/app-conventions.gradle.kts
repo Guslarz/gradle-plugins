@@ -1,10 +1,13 @@
-package springboot
+package io.github.guslarz.gradleplugins.springboot
 
 import docker.DockerImageResourceCategoryName
 import docker.DockerImageResourceType
+import springboot.ApplicationMetadata
+import springboot.ClearApplicationMetadata
+import springboot.MetadataClasspath
 
 plugins {
-  id("springboot.common-conventions")
+  id("io.github.guslarz.gradleplugins.springboot.common-conventions")
   id("org.springframework.boot")
 }
 

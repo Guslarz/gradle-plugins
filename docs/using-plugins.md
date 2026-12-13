@@ -1,6 +1,6 @@
 # Use the Gradle plugins
 
-Use Gradle 9.9.3 and JDK 25, the tested pair. Choose the Gradle Plugin Portal to install a released version of module discovery, or use a checkout to access module discovery and the convention plugins.
+Use Gradle 9.9.4 and JDK 25, the tested pair. Use the Gradle Plugin Portal for a versioned release of module discovery, the convention plugins, or Git versioning. The checkout option loads the plugins directly from source.
 
 ## Use a published release
 
@@ -8,13 +8,21 @@ Use the Portal ID and select a version listed on the Gradle Plugin Portal. The e
 
 ```kotlin
 plugins {
-  id("io.github.guslarz.gradleplugins.module-discovery") version "0.1.0"
+  id("io.github.guslarz.gradleplugins.module-discovery") version "0.0.2"
 }
 
 rootProject.name = "example"
 ```
 
-Create `libs/sample/api/build.gradle.kts` with `plugins { java }` and run `./gradlew :libs:sample-api:build` with the consumer's wrapper. The [plugin reference](plugins.md) explains discovery and project paths.
+For a Java library, put the following in `libs/sample/api/build.gradle.kts`:
+
+```kotlin
+plugins {
+  id("io.github.guslarz.gradleplugins.jvm.lib-conventions") version "0.0.2"
+}
+```
+
+Copy the [version catalog](../gradle/libs.versions.toml) and the [analysis configuration](../config/) into `gradle/` and `config/` in the consumer. Add Maven Central to the consumer's dependency repositories and run `./gradlew :libs:sample-api:build`. The [plugin reference](plugins.md) lists the available IDs and prerequisites. Git versioning is available as `io.github.guslarz.gradleplugins.git-versioning`, with its version declared in the consumer's `build.gradle.kts`.
 
 ## Use a checkout
 

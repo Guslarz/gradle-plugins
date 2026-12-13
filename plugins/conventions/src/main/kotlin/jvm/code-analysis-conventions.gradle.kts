@@ -1,4 +1,4 @@
-package jvm
+package io.github.guslarz.gradleplugins.jvm
 
 import com.github.spotbugs.snom.SpotBugsTask
 

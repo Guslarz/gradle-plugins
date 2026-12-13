@@ -10,12 +10,20 @@ import org.gradle.api.provider.MapProperty
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputFiles
 import org.gradle.api.tasks.Internal
+import org.gradle.api.tasks.PathSensitive
+import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 import org.gradle.process.ExecOperations
+import org.gradle.work.DisableCachingByDefault
 
+@DisableCachingByDefault(because = "Runs pnpm against the local workspace and environment")
 abstract class ManagedPnpmTask : DefaultTask() {
-  @get:InputFiles abstract val nodeRuntime: ConfigurableFileCollection
-  @get:InputFiles abstract val pnpmRuntime: ConfigurableFileCollection
+  @get:InputFiles
+  @get:PathSensitive(PathSensitivity.RELATIVE)
+  abstract val nodeRuntime: ConfigurableFileCollection
+  @get:InputFiles
+  @get:PathSensitive(PathSensitivity.RELATIVE)
+  abstract val pnpmRuntime: ConfigurableFileCollection
   @get:Internal abstract val workspaceDirectory: DirectoryProperty
   @get:Input abstract val arguments: ListProperty<String>
   @get:Input abstract val extraEnvironment: MapProperty<String, String>
