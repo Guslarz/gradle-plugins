@@ -8,9 +8,13 @@ import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.*
 import org.gradle.process.ExecOperations
+import org.gradle.work.DisableCachingByDefault
 
+@DisableCachingByDefault(because = "Image IDs refer to the local Docker daemon's image store")
 abstract class BrowserImageTask : DefaultTask() {
-  @get:InputFiles abstract val sources: ConfigurableFileCollection
+  @get:InputFiles
+  @get:PathSensitive(PathSensitivity.RELATIVE)
+  abstract val sources: ConfigurableFileCollection
   @get:Internal abstract val workspaceDirectory: DirectoryProperty
   @get:Input abstract val nodeVersion: Property<String>
   @get:Input abstract val pnpmVersion: Property<String>

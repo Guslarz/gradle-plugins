@@ -1,3 +1,7 @@
+pluginManagement {
+  includeBuild("../../build-logic/versioning")
+}
+
 rootProject.name = "conventions"
 
 dependencyResolutionManagement {

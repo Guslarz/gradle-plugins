@@ -1,7 +1,9 @@
-package docker
+package io.github.guslarz.gradleplugins.docker
 
 import com.bmuschko.gradle.docker.tasks.image.DockerBuildImage
 import com.bmuschko.gradle.docker.tasks.image.DockerPushImage
+import docker.BuildTimeValueSource
+import docker.DockerImageResourceCategoryName
 import org.gradle.api.attributes.Category
 import org.gradle.api.tasks.Copy
 import org.gradle.kotlin.dsl.invoke
@@ -11,7 +13,7 @@ import org.gradle.kotlin.dsl.register
 plugins {
   base
   id("com.bmuschko.docker-remote-api")
-  id("docs.reference-conventions")
+  id("io.github.guslarz.gradleplugins.docs.reference-conventions")
 }
 
 val propertyPrefix = "com.guslarz.invoicewatcher.docker"

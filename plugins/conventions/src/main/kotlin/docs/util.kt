@@ -9,8 +9,10 @@ import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.TaskAction
+import org.gradle.work.DisableCachingByDefault
 
 // Facts about one module for the generated documentation reference (scripts/gen-reference.py).
+@DisableCachingByDefault(because = "Writing one module metadata file is cheaper than loading it from the build cache")
 abstract class DocsModuleFacts : DefaultTask() {
   @get:Input
   abstract val modulePath: Property<String>

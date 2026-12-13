@@ -1,9 +1,12 @@
-package springboot
+package io.github.guslarz.gradleplugins.springboot
 
 import org.springframework.boot.gradle.plugin.SpringBootPlugin
+import springboot.AdditionalMetadata
+import springboot.ImplementationMetadata
+import springboot.SecretMetadata
 
 plugins {
-  id("jvm.common-conventions")
+  id("io.github.guslarz.gradleplugins.jvm.common-conventions")
   id("io.spring.dependency-management")
 }
 

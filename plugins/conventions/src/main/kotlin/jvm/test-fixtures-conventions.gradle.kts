@@ -1,7 +1,7 @@
-package jvm
+package io.github.guslarz.gradleplugins.jvm
 
 plugins {
-  id("jvm.lib-conventions")
+  id("io.github.guslarz.gradleplugins.jvm.lib-conventions")
   `java-test-fixtures`
 }
 

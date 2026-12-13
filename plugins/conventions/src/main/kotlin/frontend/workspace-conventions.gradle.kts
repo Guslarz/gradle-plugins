@@ -1,12 +1,13 @@
-package frontend
+package io.github.guslarz.gradleplugins.frontend
 
 import com.github.gradle.node.pnpm.task.PnpmTask
 import com.github.gradle.node.task.NodeSetupTask
+import frontend.BrowserImageTask
 
 plugins {
   base
   id("com.github.node-gradle.node")
-  id("docs.reference-conventions")
+  id("io.github.guslarz.gradleplugins.docs.reference-conventions")
 }
 
 val frontendDir = layout.projectDirectory

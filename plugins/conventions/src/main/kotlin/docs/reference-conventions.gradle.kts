@@ -1,4 +1,6 @@
-package docs
+package io.github.guslarz.gradleplugins.docs
+
+import docs.DocsModuleFacts
 
 // Every module writes its own facts for the generated documentation reference (scripts/gen-reference.py),
 // so no project reads another one: `./gradlew docsReference` runs the task in all modules.

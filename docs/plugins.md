@@ -2,6 +2,8 @@
 
 Apply settings plugins in `settings.gradle.kts` and convention plugins in a module's `build.gradle.kts`.
 
+For a versioned Portal release, use `io.github.guslarz.gradleplugins.` followed by the convention ID shown in each table. For example, `jvm.lib-conventions` is published as `io.github.guslarz.gradleplugins.jvm.lib-conventions`. The checkout-based builds also accept the short IDs.
+
 ## Settings
 
 | Plugin ID | Behavior |
@@ -99,3 +101,7 @@ dependencyResolutionManagement {
   }
 }
 ```
+
+## Git versioning
+
+Apply `io.github.guslarz.gradleplugins.git-versioning` in `build.gradle.kts` to derive the project version from stable tags in the consumer's checkout. For example, tag `v0.0.2` sets project version `0.0.2`. The build requires native Git. See the [version rules](publishing.md#version-rules) for untagged commits and release verification.
