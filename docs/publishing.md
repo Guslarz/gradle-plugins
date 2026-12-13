@@ -2,19 +2,7 @@
 
 The first Gradle Plugin Portal release covers module discovery. The Portal ID is `com.guslarz.gradleplugins.module-discovery`. Projects that use checkout-based builds can keep applying `settings.module-discovery` through `includeBuild`.
 
-## Use a published release
-
-Use the tested pair of Gradle 9.9.3 and JDK 25. Once the Portal lists a version, put that version in the consumer's `settings.gradle.kts`. This example uses the planned first release version.
-
-```kotlin
-plugins {
-  id("com.guslarz.gradleplugins.module-discovery") version "0.1.0"
-}
-
-rootProject.name = "example"
-```
-
-Gradle resolves the marker `com.guslarz.gradleplugins.module-discovery:com.guslarz.gradleplugins.module-discovery.gradle.plugin:0.1.0`, which refers to `com.guslarz.gradleplugins:module-discovery:0.1.0`. Place a build script under `libs/sample/api/` and run `./gradlew :libs:sample-api:build` in the consumer. See the [plugin reference](plugins.md) for the discovery rules.
+See the [plugin usage guide](using-plugins.md) for the versioned declaration and a consumer example. For a release such as `0.1.0`, Gradle resolves the marker `com.guslarz.gradleplugins.module-discovery:com.guslarz.gradleplugins.module-discovery.gradle.plugin:0.1.0`, which refers to `com.guslarz.gradleplugins:module-discovery:0.1.0`.
 
 ## Version rules
 

@@ -1,4 +1,4 @@
 rootProject.name = "gradle-plugins"
 
-includeBuild("settings")
-includeBuild("conventions")
+includeBuild("plugins/settings")
+includeBuild("plugins/conventions")

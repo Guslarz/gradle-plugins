@@ -1,12 +1,15 @@
 # Working on Gradle plugins
 
-[README.md](README.md) explains how to consume and build the plugins. [Plugin reference](docs/plugins.md) describes their public behavior. [Architecture decisions](docs/agents/adr/index.md) record the rationale for choices that should survive individual changes.
+[README.md](README.md) links to the [local development guide](docs/development.md) and [plugin usage guide](docs/using-plugins.md). [Plugin reference](docs/plugins.md) describes their public behavior. [Architecture decisions](docs/agents/adr/index.md) record the rationale for choices that should survive individual changes.
 
 ## Choose a workflow
+
+Read and apply Ponytail (`.agents/skills/ponytail/SKILL.md`) when planning, writing, or reviewing repository changes. If a skill is missing, [restore the locked skills](docs/development.md#restore-agent-skills) in this worktree before following the relevant protocol.
 
 - Use [`$plan`](.agents/skills/plan/SKILL.md) ([protocol](docs/agents/protocols/plan.md)) for a new plugin or a change to an ID, compatibility, consumer-facing behavior, build contract, or public release process.
 - Use [`$implement`](.agents/skills/implement/SKILL.md) ([protocol](docs/agents/protocols/implement.md)) after the owner approves the plan.
 - Use [`$lightweight`](.agents/skills/lightweight/SKILL.md) ([protocol](docs/agents/protocols/lightweight.md)) for changes that preserve those contracts, such as a typo, an internal refactor, or a regression fix.
+- Use [`$review`](.agents/skills/review/SKILL.md) ([protocol](docs/agents/protocols/review.md)) to review a diff, branch, or PR.
 
 ## Git and review
 

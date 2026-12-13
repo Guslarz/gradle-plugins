@@ -14,9 +14,8 @@ val docsModuleFacts = tasks.register<DocsModuleFacts>("docsModuleFacts") {
     configurations
       .filter { it.name in moduleConfigurations }
       .flatMap { it.dependencies.withType<ProjectDependency>() }
-      .map { it.path }
-      .distinct()
-      .sorted()
+      .mapTo(sortedSetOf()) { it.path }
+      .toList()
   }
   output = layout.buildDirectory.file("docs-reference/module.json")
 }

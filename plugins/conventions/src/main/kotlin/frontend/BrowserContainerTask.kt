@@ -23,19 +23,19 @@ abstract class BrowserContainerTask : DefaultTask() {
   @TaskAction
   fun runBrowserTests() {
     val reports = reportsDirectory.get().asFile
-    reports.mkdirs()
     val cache = reports.resolve("angular-cache").apply { mkdirs() }
     val baselines = workspaceDirectory.get().dir("tests/baselines").asFile
     val name = "iw-playwright-${UUID.randomUUID()}"
+    val update = updateSnapshots.get()
     val command = mutableListOf("docker", "run", "--rm", "--init", "--name", name,
         "--shm-size=1g", "--user", "${hostId("-u")}:${hostId("-g")}", "--env", "HOME=/tmp",
         "--mount", "type=bind,source=${cache.absolutePath},target=/workspace/.angular",
         "--mount", "type=bind,source=${reports.absolutePath},target=/reports",
         "--mount", "type=bind,source=${baselines.absolutePath},target=/workspace/tests/baselines" +
-            if (updateSnapshots.get()) "" else ",readonly",
+            if (update) "" else ",readonly",
         image.singleFile.readText().trim(), "pnpm", "exec", "playwright", "test",
         "--config", playwrightConfig.get(), "--output", "/reports/test-results")
-    if (updateSnapshots.get()) command.add("--update-snapshots")
+    if (update) command.add("--update-snapshots")
     try {
       execOperations.exec { commandLine(command) }
     } finally {

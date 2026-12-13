@@ -2,3 +2,5 @@
 build/
 .kotlin/
 .gitmessage
+/.agents/skills/ponytail/
+/.agents/skills/ponytail-review/

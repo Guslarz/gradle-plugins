@@ -33,8 +33,3 @@ providers.gradleProperty("verificationRepository").orNull?.let { repositoryPath 
 tasks.named("publishPlugins") {
   dependsOn("verifyReleaseVersion")
 }
-
-tasks.register("printVersion") {
-  val pluginVersion = version.toString()
-  doLast { println(pluginVersion) }
-}

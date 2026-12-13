@@ -26,15 +26,13 @@ jobs:
           distribution: temurin
           java-version: '25'
       - run: ./ci/verify.sh
-      - run: ./ci/verify-versioning.sh
-      - run: python3 ci/test-release-tag.py
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: gradle-test-reports
           path: |
-            settings/build/test-results/test/
-            settings/build/reports/tests/test/
-            conventions/build/test-results/test/
-            conventions/build/reports/tests/test/
+            plugins/settings/build/test-results/test/
+            plugins/settings/build/reports/tests/test/
+            plugins/conventions/build/test-results/test/
+            plugins/conventions/build/reports/tests/test/

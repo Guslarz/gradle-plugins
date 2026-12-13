@@ -103,4 +103,4 @@ jobs:
         run: |
           : "${GRADLE_PUBLISH_KEY:?Missing Gradle Plugin Portal key}"
           : "${GRADLE_PUBLISH_SECRET:?Missing Gradle Plugin Portal secret}"
-          ./gradlew --no-daemon -p module-discovery "-PreleaseTag=$TAG" publishPlugins
+          ./gradlew --no-daemon -p plugins/module-discovery "-PreleaseTag=$TAG" publishPlugins
