@@ -8,6 +8,10 @@ java {
   }
 }
 
+sourceSets.main {
+  java.srcDir("../module-discovery/src/main/java")
+}
+
 testing {
   suites {
     named<JvmTestSuite>("test") {

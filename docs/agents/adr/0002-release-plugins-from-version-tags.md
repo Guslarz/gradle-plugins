@@ -1,15 +1,17 @@
 # ADR 0002 Release plugins from version tags
 
-Status is proposed. [The publication issue](https://github.com/Guslarz/gradle-plugins/issues/3) will settle the version convention and verify the release path.
+Status is accepted. [Publication issue](https://github.com/Guslarz/gradle-plugins/issues/3)
 
 ## Context
 
-Consumers select published plugins by ID and version. Maintainers need to trace a marker and its implementation artifact to the source that produced them.
+Consumers select published plugins by ID and version. Maintainers need to trace a marker and its implementation artifact to the source that produced them. Projects consuming the plugins should also be able to apply the same version rules to their own repositories.
 
-## Proposal
+## Decision
 
-Publish releases from an explicit version tag on a verified revision of `master`. Use the same version for a marker and its implementation artifact. Record which Gradle and JDK versions the release supports. Store portal credentials in the CI secret store or in the publisher's local environment.
+Use stable Git tags in `vMAJOR.MINOR.PATCH` format. A local Gradle plugin derives the version from native Git in the applying build's checkout. Native Git supports the repository's SHA-256 object IDs. The marker and implementation share the resulting version.
+
+Publish module discovery from an explicit version tag on a verified revision of `master`. Verify resolution in a separate Gradle 9.9.3 and JDK 25 build from a temporary Maven repository before Portal submission. Require approval and supply Portal credentials through the GitHub Actions release environment.
 
 ## Consequences
 
-Release tags become the source reference for published versions. The release work must define the tag format and prove resolution from a separate consumer build before enabling publication.
+Each release version points to a source tag. The first public settings plugin uses its own Portal ID. The checkout ID continues to use the same discovery implementation. The Git versioning plugin can be released independently for downstream projects.
