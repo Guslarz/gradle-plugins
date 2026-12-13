@@ -8,11 +8,11 @@ cd "$repo"
 gradle=(./gradlew --no-daemon --build-cache)
 release_args=()
 release_tasks=()
-if (( $# > 1 )); then
-  echo "Usage: $0 [release-tag]" >&2
+if (( $# > 2 )); then
+  echo "Usage: $0 [release-tag [verified-repository-output]]" >&2
   exit 2
 fi
-if (( $# == 1 )); then
+if (( $# >= 1 )); then
   release_args+=("-PreleaseTag=$1")
   release_tasks+=(verifyReleaseVersion)
 fi
@@ -42,10 +42,15 @@ if (( ${#versions[@]} != 1 )) || [[ ! -d ${versions[0]} ]]; then
   exit 1
 fi
 version=$(basename -- "${versions[0]}")
-if (( $# == 1 )); then
+if (( $# >= 1 )); then
   test "$version" = "${1#v}"
 fi
 bash ci/verify-publication.sh "$version" "$repository"
+
+if (( $# == 2 )); then
+  mkdir -p -- "$2"
+  cp -R -- "$repository/." "$2/"
+fi
 
 if (( $# == 0 )); then
   ./ci/verify-versioning.sh

@@ -10,7 +10,7 @@ For a versioned Portal release, use `io.github.guslarz.gradleplugins.` followed 
 | --- | --- |
 | `settings.module-discovery` | Finds modules with a `build.gradle.kts` under `apps/`, `images/`, and `libs/`. Maps `libs/billing/storage/api` to `:libs:billing-storage-api`. Missing top-level directories are optional. A detected module stops recursion at its build file. Two paths resolving to the same Gradle project path fail configuration. A build at `frontend/build.gradle.kts` is exposed as `:frontend`; its packages are handled by the frontend workspace. |
 
-For Plugin Portal releases, apply `io.github.guslarz.gradleplugins.module-discovery` with a published version in the consumer's `settings.gradle.kts`. It uses the same discovery rules. See the [plugin usage guide](using-plugins.md) for setup and the tested Gradle and JDK pair.
+Apply `io.github.guslarz.gradleplugins.module-discovery` with a published version in the consumer's `settings.gradle.kts`. It is available from the Gradle Plugin Portal and [Maven Central](using-plugins.md#use-module-discovery-from-maven-central). Both use the same discovery rules.
 
 ## JVM
 
