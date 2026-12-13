@@ -5,7 +5,7 @@ repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT
 cd "$repo"
-gradle=(./gradlew --no-daemon)
+gradle=(./gradlew --no-daemon --build-cache)
 release_args=()
 release_tasks=()
 if (( $# > 1 )); then
@@ -86,7 +86,7 @@ build_published_consumer() {
   local gradle_home
   gradle_home=$(mktemp -d "$scratch/gradle.XXXXXX")
   ln -s "${GRADLE_USER_HOME:-$HOME/.gradle}/wrapper" "$gradle_home/wrapper"
-  GRADLE_USER_HOME="$gradle_home" "${gradle[@]}" -p "$published" :libs:sample-api:build
+  GRADLE_USER_HOME="$gradle_home" ./gradlew --no-daemon -p "$published" :libs:sample-api:build
 }
 
 build_published_consumer

@@ -61,6 +61,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
+      - uses: gradle/actions/setup-gradle@v6.5.0
+        with:
+          cache-provider: basic
+          cache-read-only: true
       - name: Verify the release artifacts
         env:
           TAG: ${{ steps.candidate.outputs.tag }}
