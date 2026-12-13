@@ -48,8 +48,9 @@ tasks.withType<BrowserContainerTask>().configureEach {
   reportsDirectory.set(layout.buildDirectory.dir("playwright"))
   playwrightConfig.set(frontendApplication.playwrightConfig)
 }
+val browserPrerequisites = listOf(frontendBuild, ":frontend:frontendCatalogueBuild")
 val frontendBrowserCheck = tasks.register<BrowserContainerTask>("frontendBrowserCheck") {
-  dependsOn(frontendBuild, ":frontend:frontendCatalogueBuild")
+  dependsOn(browserPrerequisites)
 }
 val frontendPort = providers.gradleProperty("frontendPort").orElse("4200")
 val frontendProxyConfig = providers.gradleProperty("frontendProxyConfig").orElse("proxy.json")
@@ -60,7 +61,7 @@ tasks.register<ManagedPnpmTask>("frontendServe") {
   }.zip(frontendProxyConfig) { arguments, proxy -> arguments + listOf("--proxy-config", proxy) })
 }
 tasks.register<BrowserContainerTask>("frontendUpdateSnapshots") {
-  dependsOn(frontendBuild, ":frontend:frontendCatalogueBuild")
+  dependsOn(browserPrerequisites)
   updateSnapshots.set(true)
 }
 tasks.named("assemble") { dependsOn(frontendBuild) }

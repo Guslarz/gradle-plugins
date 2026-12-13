@@ -19,45 +19,33 @@ fi
 
 "${gradle[@]}" build --continue
 
-composite="$scratch/composite"
+# Give the fixture the sibling checkout layout used in docs/using-plugins.md.
+ln -s "$repo" "$scratch/gradle-plugins"
+composite="$scratch/consumer"
 cp -R ci/consumer "$composite"
 cp -R config "$composite/"
 mkdir "$composite/gradle"
 cp gradle/libs.versions.toml "$composite/gradle/"
-export PLUGIN_CHECKOUT="$repo"
-cat > "$composite/settings.gradle.kts" <<'GRADLE'
-pluginManagement {
-  val checkout = file(System.getenv("PLUGIN_CHECKOUT"))
-  includeBuild(checkout.resolve("settings").absolutePath)
-  includeBuild(checkout.resolve("conventions").absolutePath)
-}
-plugins {
-  id("settings.module-discovery")
-}
-rootProject.name = "checkout-consumer"
-dependencyResolutionManagement {
-  repositories { mavenCentral() }
-}
-GRADLE
-printf 'plugins { id("jvm.lib-conventions") }\n' > "$composite/libs/sample/api/build.gradle.kts"
 "${gradle[@]}" -p "$composite" :libs:sample-api:build
 test -f "$composite/libs/sample/api/build/libs/sample-api.jar"
 
 repository="$scratch/maven"
-"${gradle[@]}" -p module-discovery "${release_args[@]}" "-PverificationRepository=$repository" \
+"${gradle[@]}" -p plugins/module-discovery "${release_args[@]}" "-PverificationRepository=$repository" \
   "${release_tasks[@]}" validatePlugins publishAllPublicationsToVerificationRepository
-version=$("${gradle[@]}" -q -p module-discovery "${release_args[@]}" printVersion)
 public_id=com.guslarz.gradleplugins.module-discovery
-python3 - "$repository" "$version" "$public_id" <<'PY'
+version=$(python3 - "$repository" "$public_id" <<'PYTHON'
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from zipfile import ZipFile
 
-repo, version, plugin_id = sys.argv[1:]
-repo = Path(repo)
+repo = Path(sys.argv[1])
+plugin_id = sys.argv[2]
 marker_id = f"{plugin_id}.gradle.plugin"
-marker = repo / plugin_id.replace(".", "/") / marker_id / version / f"{marker_id}-{version}.pom"
+marker_dir = repo / plugin_id.replace(".", "/") / marker_id
+marker, = marker_dir.glob("*/*.pom")
+version = marker.parent.name
+assert marker.name == f"{marker_id}-{version}.pom", marker
 implementation = repo / "com/guslarz/gradleplugins/module-discovery" / version
 jar = implementation / f"module-discovery-{version}.jar"
 dependency = ET.parse(marker).find("./{*}dependencies/{*}dependency")
@@ -70,15 +58,20 @@ with ZipFile(jar) as artifact:
     descriptors = [entry for entry in artifact.namelist()
                    if entry.startswith("META-INF/gradle-plugins/") and entry.endswith(".properties")]
     assert descriptors == [f"META-INF/gradle-plugins/{plugin_id}.properties"], descriptors
-PY
+print(version)
+PYTHON
+)
+
+if (( $# == 1 )); then
+  test "$version" = "${1#v}"
+fi
 
 published="$scratch/published"
 cp -R ci/consumer "$published"
-export PLUGIN_VERIFICATION_REPOSITORY="$repository"
 cat > "$published/settings.gradle.kts" <<GRADLE
 pluginManagement {
   repositories {
-    maven { url = uri(System.getenv("PLUGIN_VERIFICATION_REPOSITORY")) }
+    maven { url = uri("../maven") }
   }
 }
 plugins {
@@ -116,3 +109,8 @@ implementation_dir="$repository/com/guslarz/gradleplugins/module-discovery/$vers
 expect_resolution_failure "$marker_dir" "$public_id.gradle.plugin"
 expect_resolution_failure "$implementation_dir" "com.guslarz.gradleplugins:module-discovery:$version"
 printf 'Verified %s version %s\n' "$public_id" "$version"
+
+if (( $# == 0 )); then
+  ./ci/verify-versioning.sh
+  python3 ci/test-release-tag.py
+fi
