@@ -57,7 +57,7 @@ jobs:
           tag=$(python3 ci/prepare-release-tag.py "$BUMP" "$GITHUB_RUN_ID")
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           printf 'Release candidate %s at %s. Master CI: %s\n' "$tag" "$commit" "$successful_run"
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '25'
@@ -78,7 +78,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '25'
