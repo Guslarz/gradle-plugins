@@ -30,6 +30,7 @@ jobs:
     outputs:
       tag: ${{ steps.candidate.outputs.tag }}
       artifact-id: ${{ steps.release-artifacts.outputs.artifact-id }}
+      matrix: ${{ steps.verify-publications.outputs.matrix }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -67,9 +68,13 @@ jobs:
           cache-provider: basic
           cache-read-only: true
       - name: Verify the release artifacts
+        id: verify-publications
         env:
           TAG: ${{ steps.candidate.outputs.tag }}
-        run: ./ci/verify.sh "$TAG" "$RUNNER_TEMP/verified-release"
+        run: |
+          matrix="$RUNNER_TEMP/release-matrix.json"
+          ./ci/verify.sh "$TAG" "$RUNNER_TEMP/verified-release" "$matrix"
+          printf 'matrix=%s\n' "$(cat -- "$matrix")" >> "$GITHUB_OUTPUT"
       - name: Save the verified Maven repository
         id: release-artifacts
         uses: actions/upload-artifact@v7
@@ -110,14 +115,7 @@ jobs:
     environment: gradle-plugin-portal
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - build: plugins/module-discovery
-            artifact: module-discovery
-          - build: plugins/conventions
-            artifact: conventions
-          - build: build-logic/versioning/portal
-            artifact: git-versioning
+      matrix: ${{ fromJSON(needs.verify.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -138,11 +136,12 @@ jobs:
       - name: Restore the verified JARs
         env:
           BUILD: ${{ matrix.build }}
+          GROUP: ${{ matrix.group }}
           ARTIFACT: ${{ matrix.artifact }}
-          TAG: ${{ needs.verify.outputs.tag }}
+          VERSION: ${{ matrix.version }}
         run: |
-          version=${TAG#v}
-          artifact_base="$RUNNER_TEMP/verified-release/io/github/guslarz/gradleplugins/$ARTIFACT/$version/$ARTIFACT-$version"
+          group_path=${GROUP//./\/}
+          artifact_base="$RUNNER_TEMP/verified-release/$group_path/$ARTIFACT/$VERSION/$ARTIFACT-$VERSION"
           mkdir -p "$BUILD/build/libs"
           cp -- "$artifact_base.jar" "$artifact_base-sources.jar" "$artifact_base-javadoc.jar" "$BUILD/build/libs/"
       - name: Publish to the Gradle Plugin Portal
@@ -169,7 +168,7 @@ jobs:
         with:
           artifact-ids: ${{ needs.verify.outputs.artifact-id }}
           path: ${{ runner.temp }}/verified-release
-      - name: Submit module discovery to Central Portal
+      - name: Submit the plugin suite to Central Portal
         env:
           TAG: ${{ needs.verify.outputs.tag }}
           MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}

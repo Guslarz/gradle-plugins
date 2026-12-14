@@ -14,12 +14,12 @@ If Kotlin compilation runs out of memory, run `./gradlew build -Dorg.gradle.jvma
 
 | Directory | Contents |
 | --- | --- |
-| [`plugins/module-discovery/`](../plugins/module-discovery/) | Module discovery implementation and Gradle Plugin Portal publication. |
+| [`plugins/module-discovery/`](../plugins/module-discovery/) | Module discovery implementation and release build. |
 | [`plugins/settings/`](../plugins/settings/) | Checkout settings plugin that uses the same discovery implementation, and discovery tests. |
-| [`plugins/conventions/`](../plugins/conventions/) | Convention plugins, tests, and Gradle Plugin Portal publication. |
+| [`plugins/conventions/`](../plugins/conventions/) | Convention plugins, tests and release build. |
 | [`docs/`](../docs/) | Plugin usage, reference, release instructions, and repository workflows and decisions. |
 | [`build-logic/`](../build-logic/) | Repository build logic, including Git-based release versioning. |
-| [`gradle/`](../gradle/) | Wrapper files and the shared version catalog. |
+| [`gradle/`](../gradle/) | Wrapper files, shared version catalog, plugin publication metadata and the release composite. |
 | [`config/`](../config/) | Checkstyle and SpotBugs configuration for consumer builds. |
 | [`ci/`](../ci/) and [`.github/workflows/`](../.github/workflows/) | Verification scripts, consumer fixture, and GitHub Actions. |
 | [`.agents/skills/`](../.agents/skills/) | Repository skills. |
@@ -42,7 +42,7 @@ From the repository root, run with Bash, Git, Python 3, and JDK 25.
 ./ci/verify.sh
 ```
 
-The script builds the repository and a separate checkout consumer, publishes the suite to a temporary Maven repository, checks the markers and JARs, and resolves and applies the versioned plugins from a separate consumer. It also checks Git versioning and release tag selection. GitHub Actions runs it on pull requests targeting `master` and pushes to `master`, and uploads test reports.
+The script builds the repository and a separate checkout consumer, publishes the suite to a temporary Maven repository, checks the markers, POM metadata, JARs and checksums, and resolves and applies the versioned plugins from a separate consumer. It also checks Git versioning and release tag selection. GitHub Actions runs it on pull requests targeting `master` and pushes to `master`, and uploads test reports.
 
 Verify saves the Gradle wrapper, dependencies and task outputs to the GitHub Actions cache on pushes to `master`. Pull requests and release verification can restore a matching cache from `master`. Each published-plugin resolution attempt still uses a fresh Gradle User Home and shares only the wrapper distribution.
 

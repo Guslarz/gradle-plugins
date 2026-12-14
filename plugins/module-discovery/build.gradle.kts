@@ -27,28 +27,11 @@ gradlePlugin {
   }
 }
 
+description = pluginDescription
+apply(from = "../../gradle/plugin-publication.gradle.kts")
+
 publishing.publications.withType<MavenPublication>().configureEach {
-  pom {
-    name.set(pluginName)
-    description.set(pluginDescription)
-    url.set(gradlePlugin.website)
-    licenses {
-      license {
-        name.set("MIT License")
-        url.set("$repositoryUrl/blob/master/LICENSE")
-      }
-    }
-    developers {
-      developer {
-        id.set("Guslarz")
-        name.set("Stanisław Kaczmarek")
-      }
-    }
-    scm {
-      url.set(repositoryUrl)
-      connection.set("scm:git:$repositoryUrl.git")
-    }
-  }
+  pom.name.set(pluginName)
 }
 
 providers.gradleProperty("verificationRepository").orNull?.let { repositoryPath ->

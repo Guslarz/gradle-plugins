@@ -4,6 +4,7 @@ plugins {
 }
 
 group = "io.github.guslarz.gradleplugins"
+description = "Derives a Gradle project's version from stable Git tags in its checkout."
 
 java {
   toolchain.languageVersion = JavaLanguageVersion.of(25)
@@ -22,11 +23,13 @@ gradlePlugin {
       id = "io.github.guslarz.gradleplugins.git-versioning"
       implementationClass = "io.github.guslarz.gradleplugins.GitVersioningPlugin"
       displayName = "Git Versioning"
-      description = "Derives a Gradle project's version from stable Git tags in its checkout."
+      description = project.description
       tags = listOf("git", "versioning")
     }
   }
 }
+
+apply(from = "../../../gradle/plugin-publication.gradle.kts")
 
 providers.gradleProperty("verificationRepository").orNull?.let { repositoryPath ->
   publishing.repositories.maven {

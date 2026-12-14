@@ -10,17 +10,11 @@ fi
 : "${MAVEN_CENTRAL_SIGNING_KEY:?Missing Central signing key}"
 : "${MAVEN_CENTRAL_SIGNING_PASSWORD:?Missing Central signing key passphrase}"
 
+repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 cd -- "$1"
 version=${2#v}
-group_path=io/github/guslarz/gradleplugins
-artifact=module-discovery
-marker=io.github.guslarz.gradleplugins.module-discovery.gradle.plugin
-implementation="$group_path/$artifact/$version/$artifact-$version"
-files=(
-  "$implementation.pom" "$implementation.module"
-  "$implementation.jar" "$implementation-sources.jar" "$implementation-javadoc.jar"
-  "$group_path/$artifact/$marker/$version/$marker-$version.pom"
-)
+manifest=$(python3 "$repo/ci/verify-published-artifacts.py" "$version" . --list-central-files)
+mapfile -t files <<< "$manifest"
 
 scratch=$(mktemp -d)
 export GNUPGHOME="$scratch/gnupg"
@@ -32,25 +26,22 @@ cleanup() {
 trap cleanup EXIT
 printf '%s\n' "$MAVEN_CENTRAL_SIGNING_KEY" | gpg --batch --import
 
+stage="$scratch/repository"
+mkdir -- "$stage"
 entries=()
 for file in "${files[@]}"; do
-  for entry in "$file" "$file.md5" "$file.sha1"; do
-    if [[ ! -s $entry ]]; then
-      printf 'Missing verified release file %s\n' "$entry" >&2
-      exit 1
-    fi
-    entries+=("$entry")
-  done
+  cp --parents -- "$file" "$file.md5" "$file.sha1" "$stage"
   printf '%s\n' "$MAVEN_CENTRAL_SIGNING_PASSWORD" |
-    gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --armor --detach-sign "$file"
-  entries+=("$file.asc")
+    gpg --batch --pinentry-mode loopback --passphrase-fd 0 --armor --detach-sign "$stage/$file"
+  entries+=("$file" "$file.md5" "$file.sha1" "$file.asc")
 done
 
-bundle="$scratch/$artifact-$version.zip"
-zip -q "$bundle" "${entries[@]}"
+deployment="gradle-plugins-$version"
+bundle="$scratch/$deployment.zip"
+(cd -- "$stage" && zip -q "$bundle" "${entries[@]}")
 token=$(printf '%s:%s' "$MAVEN_CENTRAL_USERNAME" "$MAVEN_CENTRAL_PASSWORD" | base64 -w0)
 printf 'Authorization: Bearer %s\n' "$token" |
   curl --fail-with-body --silent --show-error --max-time 120 --header @- \
     --form "bundle=@$bundle;type=application/octet-stream" \
-    "https://central.sonatype.com/api/v1/publisher/upload?name=$artifact-$version&publishingType=USER_MANAGED"
+    "https://central.sonatype.com/api/v1/publisher/upload?name=$deployment&publishingType=USER_MANAGED"
 printf '\n'
