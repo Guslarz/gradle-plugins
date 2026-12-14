@@ -46,12 +46,20 @@ val publicGroup = "io.github.guslarz.gradleplugins"
 val portalPublication = providers.gradleProperty("portalPublication").isPresent
 if (portalPublication) {
   group = publicGroup
+  description = "Configures JVM, Spring Boot, frontend, Docker and documentation builds."
   apply(plugin = "$publicGroup.git-versioning")
   apply(plugin = "com.gradle.plugin-publish")
 
   gradlePlugin {
     website = "https://github.com/Guslarz/gradle-plugins/blob/master/docs/plugins.md"
     vcsUrl = "https://github.com/Guslarz/gradle-plugins"
+  }
+  apply(from = "../../gradle/plugin-publication.gradle.kts")
+
+  // The conventions use Kotlin, so the Java Javadoc task produces no pages.
+  java.withJavadocJar()
+  tasks.named<Jar>("javadocJar") {
+    from("../../docs/plugins.md")
   }
   providers.gradleProperty("verificationRepository").orNull?.let { repositoryPath ->
     extensions.configure<PublishingExtension> {
@@ -92,6 +100,18 @@ afterEvaluate {
       gradlePlugin.plugins.create("$checkoutId-checkout") {
         id = checkoutId
         implementationClass = declaration.implementationClass
+      }
+    }
+  }
+
+  if (portalPublication) {
+    val pluginsByMarker = gradlePlugin.plugins.associateBy { "${it.id}.gradle.plugin" }
+    extensions.configure<PublishingExtension> {
+      publications.withType<MavenPublication>().configureEach {
+        pluginsByMarker[artifactId]?.let { declaration ->
+          pom.name.set(declaration.displayName)
+          pom.description.set(declaration.description)
+        }
       }
     }
   }

@@ -12,7 +12,7 @@ Use stable Git tags in `vMAJOR.MINOR.PATCH` format. A local Gradle plugin derive
 
 Start the shared release for module discovery, conventions and Git versioning manually on a verified revision of `master`. Select the major, minor or patch increment, with minor as the default. Derive the candidate from existing Git tags and push the verified tag after approval. Verify resolution in a separate Gradle 9.9.4 and JDK 25 build from a temporary Maven repository before Portal submission. Require approval and supply Portal credentials through the GitHub Actions release environment.
 
-Share the verified Maven repository as an artifact of the release run. The Plugin Portal jobs publish the JARs from that artifact. Use a separate GitHub Actions job and protected environment to sign and submit the verified module discovery publication to Central Portal using the same tag and version. The owner releases that deployment after validation. If one destination fails, retry its job from the original run.
+List the release builds in the Gradle release composite. Use the build paths and Maven publication coordinates it emits as the Plugin Portal job matrix. Share the verified Maven repository as an artifact of the release run. The Plugin Portal jobs publish the JARs from that artifact. Use a separate GitHub Actions job and protected environment to sign and submit all verified implementation and marker publications in one Central Portal deployment using the same tag and version. The owner releases that deployment after validation. Verify that a separate consumer resolves the entire suite from each public destination after publication. If one destination fails, retry its job from the original run.
 
 ## Consequences
 

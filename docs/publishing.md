@@ -1,6 +1,6 @@
 # Publishing
 
-A suite release publishes module discovery, Git versioning, and the 12 convention plugins to the Gradle Plugin Portal and sends module discovery to Maven Central. All public IDs and implementation artifacts share the Maven group prefix `io.github.guslarz.gradleplugins` and the same release version. See the [plugin reference](plugins.md) for the public IDs.
+A suite release publishes module discovery, Git versioning, and the 12 convention plugins to the Gradle Plugin Portal and Maven Central. All public IDs and implementation artifacts share the Maven group prefix `io.github.guslarz.gradleplugins` and the same release version. See the [plugin reference](plugins.md) for the public IDs.
 
 | Build | Implementation artifact |
 | --- | --- |
@@ -21,11 +21,11 @@ A release rehearsal and publication require an explicit tag and clean tracked so
 1. Confirm control of the Portal namespace `io.github.guslarz.gradleplugins`. Configure the `gradle-plugin-portal` environment with required reviewers, a deployment restriction to `master`, and the `GRADLE_PUBLISH_KEY` and `GRADLE_PUBLISH_SECRET` secrets. Allow the workflow token to create version tags and protect existing release tags from modification and deletion. [Plugin Portal requirements](https://plugins.gradle.org/docs/publish-plugin)
 2. Wait for **Verify** on `master` to succeed. In **Release Gradle plugins**, select `master` and choose **major**, **minor** or **patch**. Choose **patch** from `v0.0.1` for the first shared release, `v0.0.2`. The workflow increments the highest stable tag reachable from the selected commit.
 3. For a rehearsal, leave `PORTAL_RELEASE_ENABLED` unset. The workflow prepares a local candidate tag, publishes to a temporary Maven repository, checks the markers and JARs, and builds a separate consumer. Record the successful hosted rehearsal URL and artifact coordinates in [#3](https://github.com/Guslarz/gradle-plugins/issues/3).
-4. Set up the Maven Central environment below before submitting a release. To submit, set `PORTAL_RELEASE_ENABLED` to `true` and rerun all jobs from the rehearsal. After environment approval, the tag job pushes the verified tag. Each Plugin Portal job uses the JARs from the Maven repository checked by the verification job and obtains Portal credentials from its environment. The Portal may review each new ID before making it available. [Plugin Portal approval process](https://plugins.gradle.org/docs/publish-plugin#approval)
+4. Set up the Maven Central environment below before submitting a release. To submit, set `PORTAL_RELEASE_ENABLED` to `true` and rerun all jobs from the rehearsal. After environment approval, the tag job pushes the verified tag. The Gradle release build generates the Plugin Portal job matrix with the build path and Maven coordinates for each implementation. Each job uses those coordinates to restore JARs from the verified Maven repository and obtains Portal credentials from its environment. The Portal may review each new ID before making it available. [Plugin Portal approval process](https://plugins.gradle.org/docs/publish-plugin#approval)
 
 ## Set up Maven Central
 
-1. Confirm publishing access in Central Portal for the `io.github.guslarz.gradleplugins` implementation group and the `io.github.guslarz.gradleplugins.module-discovery` marker group. The verified parent namespace `io.github.guslarz` covers both. Create a Central Portal publishing token. [Namespace registration](https://central.sonatype.org/register/namespace/) · [Publishing tokens](https://central.sonatype.org/publish/generate-portal-token/)
+1. Confirm publishing access in Central Portal for the `io.github.guslarz.gradleplugins` implementation group and all marker groups under it. The verified parent namespace `io.github.guslarz` covers these groups. Create a Central Portal publishing token. [Namespace registration](https://central.sonatype.org/register/namespace/) · [Publishing tokens](https://central.sonatype.org/publish/generate-portal-token/)
 2. Generate an OpenPGP key for signing releases. Publish its public key to a keyserver supported by Sonatype and export its private key in ASCII-armored format. [Sonatype signing instructions](https://central.sonatype.org/publish/requirements/gpg/)
 3. Create the `maven-central` GitHub Actions environment, and restrict deployments to `master`. You can enable required reviewers to approve access to the secrets before submission. Set the following environment secrets before enabling the release workflow.
 
@@ -36,19 +36,18 @@ A release rehearsal and publication require an explicit tag and clean tracked so
 | `MAVEN_CENTRAL_SIGNING_KEY` | Full ASCII-armored private key, including header and footer |
 | `MAVEN_CENTRAL_SIGNING_PASSWORD` | Passphrase for the private key |
 
-After the shared tag is pushed, approve the `maven-central` deployment in GitHub Actions if required reviewers are enabled. The Central job signs the module discovery files from the verified Maven repository and submits one bundle with the implementation and marker for that tag. In [Central Portal Deployments](https://central.sonatype.com/publishing/deployments), find the deployment ID printed by the job and wait for `VALIDATED`. Check the version and both coordinates, then click **Publish**.
+After the shared tag is pushed, approve the `maven-central` deployment in GitHub Actions if required reviewers are enabled. The Central job signs files from the verified Maven repository and submits one bundle with all three implementations and 14 markers for that tag. In [Central Portal Deployments](https://central.sonatype.com/publishing/deployments), find the deployment ID printed by the job and wait for `VALIDATED`. Check the version and all 17 coordinates, then click **Publish**.
 
 ## Verify the public release
 
-When the Portal lists the suite, run the same consumer verification against the public Portal with JDK 25 and the checked-in wrapper:
+When the Plugin Portal lists the suite and Central Portal reports `PUBLISHED`, run these commands with JDK 25 and the checked-in wrapper. Replace `VERSION` with the published suite version.
 
 ```sh
-bash ci/verify-publication.sh 0.0.2
+bash ci/verify-publication.sh VERSION
+bash ci/verify-publication.sh VERSION --central
 ```
 
-The command checks each public listing and marker, then applies the versioned IDs in a separate Gradle build with a fresh cache. For [#12](https://github.com/Guslarz/gradle-plugins/issues/12), record the plugin pages and the consumer build result for `0.0.2`.
-
-When Central Portal reports `PUBLISHED`, run the [Maven Central consumer example](using-plugins.md#use-module-discovery-from-maven-central) with the published version and check that it produces `libs/sample/api/build/libs/sample-api.jar`. A successful build resolves the marker and its implementation from Maven Central. Record the deployment and consumer result in [#11](https://github.com/Guslarz/gradle-plugins/issues/11) with the version-specific link from the [Central artifact page](https://central.sonatype.com/artifact/io.github.guslarz.gradleplugins/module-discovery).
+Both commands check all 14 markers and their implementation artifacts, then build a separate consumer with a fresh Gradle User Home. The first command checks the Plugin Portal listings. The second resolves the suite exclusively from Maven Central and checks the published POM metadata and source and documentation JARs.
 
 ## Recover a failed run
 

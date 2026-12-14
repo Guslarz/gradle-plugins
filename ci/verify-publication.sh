@@ -2,15 +2,19 @@
 set -euo pipefail
 
 if (( $# < 1 || $# > 2 )); then
-  echo "Usage: $0 VERSION [LOCAL_REPOSITORY]" >&2
+  echo "Usage: $0 VERSION [LOCAL_REPOSITORY | --central]" >&2
   exit 2
 fi
 
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 version=$1
+repository=
 repository_args=()
 artifact_args=("$version")
-if (( $# == 2 )); then
+if [[ ${2-} == --central ]]; then
+  artifact_args+=(--central)
+  repository_args+=(-PverifyMavenCentral)
+elif (( $# == 2 )); then
   repository=$(cd -- "$2" && pwd)
   artifact_args+=("$repository")
   repository_args+=("-PverificationRepository=$repository")
@@ -47,7 +51,7 @@ test -f "$consumer/libs/sample/api/build/libs/sample-api.jar"
 test -f "$consumer/frontend/build/docs-reference/module.json"
 test -f "$consumer/images/sample/build/resources/Dockerfile"
 
-if (( $# == 2 )); then
+if [[ -n ${repository-} ]]; then
   cp -R "$repository" "$scratch/negative-repository"
   repository="$scratch/negative-repository"
   repository_args=("-PverificationRepository=$repository")
